@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ITA - Tour Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #111;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            background-image: url('icon.png');
+            background-repeat: no-repeat;
+            background-size: 60%;
+            background-position: center 20px;
+        }
+
+        .overlay {
+            margin-top: 280px;
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn.swollen {
+            background: linear-gradient(45deg, #555, #333);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <a class="btn" href="seanpaul.html">Sean Paul – Good Vibes Tour 2025<br>🗓 July 6–27</a>
+        <a class="btn swollen" href="swollen1.html">Swollen Members – Bury the Hatchet I<br>🗓 Aug 16–31</a>
+        <a class="btn swollen" href="swollen2.html">Swollen Members – Bury the Hatchet II<br>🗓 Sep (TBA)</a>
+    </div>
+</body>
+</html>
