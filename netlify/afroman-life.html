@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<link href="icon.png" rel="apple-touch-icon"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>Afroman Life Calendar</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --t-bg-1: #1a1a2e;
+    --t-bg-2: #16213e;
+    --t-bg-3: #0f3460;
+    --t-header-1: #111111;
+    --t-header-2: #7b2fff;
+    --t-header-3: #f0f0f0;
+    --t-accent: #b464ff;
+    --t-accent-deep: #7b2fff;
+    --t-btn-start: #1a1a1a;
+    --t-logo-text: #b464ff;
+    --t-logo-border: #b464ff;
+    --t-cal-nav-fg: #000000;
+    --t-accent-soft: rgba(180,100,255,0.3);
+    --t-accent-soft-2: rgba(180,100,255,0.2);
+    --t-accent-cal-today: rgba(180,100,255,0.1);
+    --t-accent-cal-hover: rgba(180,100,255,0.2);
+    --t-form-h3-border: rgba(180,100,255,0.3);
+}
+html, body {
+    background: linear-gradient(135deg, var(--t-bg-1), var(--t-bg-2), var(--t-bg-3));
+    background-color: var(--t-bg-3);
+    overscroll-behavior: none;
+}
+body {
+    font-family: Arial, sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px;
+    background: linear-gradient(135deg, var(--t-bg-1), var(--t-bg-2), var(--t-bg-3));
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+.top-bar a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: var(--t-accent-deep);
+    font-size: 1.5em;
+}
+.header {
+    background: linear-gradient(90deg, var(--t-header-1), var(--t-header-2), var(--t-header-3));
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.header h1 {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 5px;
+}
+.header p { font-size: 0.85em; opacity: 0.9; }
+.logo-placeholder {
+    width: 110px;
+    height: 35px;
+    margin: 8px auto 0;
+    background: linear-gradient(45deg, #000, #333);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 11px;
+    color: var(--t-logo-text);
+    border: 1px solid var(--t-logo-border);
+}
+.container {
+    max-width: 430px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 0 20px;
+}
+.tab-content {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 10px;
+    border-radius: 15px;
+    padding: 15px;
+    padding-bottom: calc(15px + env(safe-area-inset-bottom));
+}
+#calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 15px;
+    flex-wrap: nowrap;
+}
+#calendar-header > button {
+    background: var(--t-accent-deep);
+    border: none;
+    color: var(--t-cal-nav-fg);
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+#month-year { font-size: 1.05em; font-weight: bold; flex: 1 1 auto; text-align: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--t-accent);
+    font-size: 0.8em;
+    padding-bottom: 5px;
+}
+.calendar-day {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    height: 76px;
+    min-height: 76px;
+    max-height: 76px;
+    border-radius: 8px;
+    padding: 3px 2px 2px;
+    font-size: 0.8em;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.calendar-day.today { border: 2px solid var(--t-accent); background: var(--t-accent-cal-today); }
+.calendar-day:hover { background: var(--t-accent-cal-hover); }
+.calendar-day.other-month { background: rgba(0,0,0,0.1); color: #666; }
+.calendar-day.show-day { border-color: rgba(180,100,255,0.55); }
+.day-number { font-weight: bold; flex-shrink: 0; line-height: 1.15; font-size: 11px; }
+.day-events {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    flex: 1;
+    min-height: 0;
+    margin-top: 1px;
+    gap: 0;
+}
+.day-events .ev-ico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 14px;
+    font-size: 11px;
+    color: #ddd;
+}
+.legend span { white-space: nowrap; }
+.form-section {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.form-section h3 {
+    color: var(--t-accent);
+    margin-bottom: 12px;
+    font-size: 1.1em;
+    border-bottom: 1px solid var(--t-form-h3-border);
+    padding-bottom: 5px;
+}
+.form-group { margin-bottom: 10px; }
+.form-group label { display: block; margin-bottom: 4px; color: #fff; font-weight: bold; font-size: 13px; }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.9);
+    color: #000;
+    font-size: 16px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.form-row > * { min-width: 0; overflow: hidden; }
+.btn {
+    background: linear-gradient(45deg, var(--t-btn-start), var(--t-accent-deep));
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 5px 0;
+    width: 100%;
+}
+.btn-small { padding: 6px 12px; font-size: 11px; width: auto; }
+.btn-danger { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+.venue-card, .hotel-card, .flight-card, .bday-card, .court-card, .speech-card, .private-card, .maybe-card, .route-item {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.route-item { border-left: 4px solid #87CEEB; }
+.venue-card { border-left: 4px solid #b464ff !important; }
+.venue-card .card-title { color: #b464ff !important; }
+.private-card { border-left: 4px solid #e67e22 !important; }
+.private-card .card-title { color: #e67e22 !important; }
+.speech-card { border-left: 4px solid #9b59b6 !important; }
+.speech-card .card-title { color: #c39bd3 !important; }
+.hotel-card { border-left: 4px solid #27ae60 !important; }
+.hotel-card .card-title { color: #2ecc71 !important; }
+.flight-card { border-left: 4px solid #87CEEB !important; background: rgba(135, 206, 235, 0.1) !important; }
+.ferry-card { border-left: 4px solid #00aaff !important; background: rgba(0, 170, 255, 0.07) !important; }
+.rental-card { border-left: 4px solid #e74c3c !important; background: rgba(231, 76, 60, 0.1) !important; }
+.uber-card { border-left: 4px solid #f1c40f !important; background: rgba(241,196,15,0.1) !important; }
+.bday-card { border-left: 4px solid #ff6b9d !important; background: rgba(255,107,157,0.12) !important; }
+.bday-card .card-title { color: #ff8fb8 !important; }
+.court-card { border-left: 4px solid #c9a227 !important; background: rgba(201,162,39,0.12) !important; }
+.court-card .card-title { color: #e6c35c !important; }
+.maybe-card { border-left: 4px dashed #f1c40f !important; background: rgba(241,196,15,0.12) !important; }
+.maybe-card .card-title { color: #f1c40f !important; }
+.tentative-flag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(241,196,15,0.22);
+    color: #f1c40f;
+    font-size: 11px;
+    font-weight: bold;
+}
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(241,196,15,0.12);
+    border: 1px solid rgba(241,196,15,0.35);
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.check-row input[type="checkbox"] {
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+    accent-color: #f1c40f;
+    -webkit-appearance: checkbox !important;
+    appearance: checkbox !important;
+}
+.check-hint { color: #ccc; font-size: 11px; margin-top: 6px; display: block; }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.card-title { font-weight: bold; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; line-height: 1.2; }
+.card-date { font-weight: bold; color: #fff; white-space: normal; flex: 0 1 38%; max-width: 42%; text-align: right; line-height: 1.2; font-size: 0.85em; overflow-wrap: anywhere; word-break: break-word; }
+.card-meta { color: #ccc; font-size: 12px; margin-bottom: 6px; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+.card-notes { margin-top: 8px; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 11px; overflow-wrap: anywhere; word-break: break-word; }
+.modal {
+    position: fixed;
+    z-index: 10000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.modal-content {
+    background: linear-gradient(135deg, var(--t-bg-1), var(--t-bg-2), var(--t-bg-3));
+    padding: 20px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    border: 1px solid var(--t-accent-soft);
+    max-height: 85vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+.modal-header {
+    color: var(--t-accent);
+    font-size: 1.15em;
+    font-weight: bold;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--t-accent);
+    padding-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+.modal-nav { background: none; border: none; color: var(--t-accent); font-size: 2em; cursor: pointer; padding: 0 8px; }
+.close { color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; }
+.close:hover { color: #fff; }
+.modal h3 { color: var(--t-accent); margin: 12px 0 8px; font-size: 1.05em; }
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 6px 10px 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    color: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+html.light-mode, body.light-mode { color: #241d19; }
+body.light-mode {
+    --t-bg-1: #f6f0e6;
+    --t-bg-2: #e9dfcf;
+    --t-bg-3: #d8c8b3;
+    --t-header-1: #3b2f2f;
+    --t-header-2: #6b4f3f;
+    --t-header-3: #f7efe3;
+    --t-accent: #5a2d82;
+    --t-accent-deep: #3f1f5f;
+    --t-btn-start: #3b2f2f;
+    --t-logo-text: #5a2d82;
+    --t-logo-border: #5a2d82;
+    --t-cal-nav-fg: #ffffff;
+    --t-accent-soft: rgba(90,45,130,.32);
+    --t-accent-soft-2: rgba(90,45,130,.22);
+    --t-accent-cal-today: rgba(90,45,130,.14);
+    --t-accent-cal-hover: rgba(90,45,130,.18);
+    --t-form-h3-border: rgba(90,45,130,.3);
+}
+body.light-mode .tab-content,
+body.light-mode .form-section,
+body.light-mode .venue-card,
+body.light-mode .hotel-card,
+body.light-mode .flight-card,
+body.light-mode .bday-card,
+body.light-mode .court-card,
+body.light-mode .speech-card,
+body.light-mode .private-card,
+body.light-mode .maybe-card,
+body.light-mode .route-item {
+    background: rgba(255,250,242,.9);
+    color: #241d19;
+}
+body.light-mode .calendar-day { background: #fffaf2; border-color: #b9a994; color: #241d19; }
+body.light-mode .calendar-day.other-month { background: #e7ded2; color: #766b61; }
+body.light-mode .calendar-day.show-day { background: #fff4cf; border: 2px solid #9a6500; }
+body.light-mode .calendar-day.today { background: #eee2f7; border-color: #5a2d82; }
+body.light-mode .calendar-day.today.show-day { background: #f5dfad; border-color: #6b3d00; }
+body.light-mode .day-number,
+body.light-mode .form-group label,
+body.light-mode .card-date,
+body.light-mode .card-title,
+body.light-mode .calendar-day .day-events { color: #241d19; }
+body.light-mode .day-events .ev-ico { text-shadow: 0 1px 0 #fff; }
+body.light-mode .card-meta, body.light-mode .legend { color: #4c4038; }
+body.light-mode .theme-toggle {
+    background: rgba(255,250,242,.9);
+    border-color: #9d8c78;
+    color: #241d19;
+}
+.cal-mode-switch {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0;
+    margin: 0;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.cal-mode-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-weight: bold;
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#calendar-header .cal-mode-btn {
+    background: transparent;
+    color: inherit;
+    padding: 5px 8px;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: bold;
+}
+.cal-mode-btn.active {
+    background: var(--t-accent-deep);
+    color: var(--t-cal-nav-fg);
+    cursor: default;
+}
+body.light-mode .cal-mode-switch { border-color: #9d8c78; }
+</style>
+</head>
+<body>
+<div class="top-bar" style="padding-top: env(safe-area-inset-top);">
+    <a id="lifeBackLink" href="afroman2.html">← Back</a>
+    <button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()">🌙 Dark Mode</button>
+</div>
+<div class="header">
+    <h1>🌿 AFROMAN LIFE 🌿</h1>
+    <p>Personal calendar — shows, travel, court, birthdays</p>
+    <p id="syncStatus" style="font-size:11px;opacity:0.75;margin-top:4px;"></p>
+    <div class="logo-placeholder">AFROMAN</div>
+</div>
+<div class="container">
+    <div class="tab-content">
+        <div id="calendar-header">
+            <button type="button" onclick="prevMonth()">◄ Prev</button>
+            <div id="month-year"></div>
+            <div class="cal-mode-switch">
+                <button type="button" class="cal-mode-btn" onclick="returnToTourCalendar()">Tour</button>
+                <span class="cal-mode-btn active">Life</span>
+            </div>
+            <button type="button" onclick="nextMonth()">Next ►</button>
+        </div>
+        <div class="calendar-weekdays">
+            <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+        </div>
+        <div id="calendar-grid"></div>
+        <div class="legend">
+            <span>🎵 Show</span>
+            <span>🎤 Private</span>
+            <span>🎙️ Speech</span>
+            <span>🎂 Birthday</span>
+            <span>⚖️ Court</span>
+            <span>🏨 Hotel</span>
+            <span>✈️ Flight</span>
+            <span>🛥️ Ferry</span>
+            <span>🚕 Uber</span>
+            <span>🚗 Drive</span>
+            <span>❓ Maybe / no deposit</span>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="calendarModal">
+    <div class="modal-content" id="calendarModalContent"></div>
+</div>
+<div class="modal" id="eventModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div id="eventModalTitle">Add Event</div>
+            <span class="close" onclick="closeModal('eventModal')">×</span>
+        </div>
+        <div class="form-section" style="border:none;padding:0;margin:0;">
+            <p id="tourSyncNote" style="display:none;font-size:12px;color:#f1c40f;margin-bottom:10px;">Synced from the tour calendar. Change it there to update this item.</p>
+            <div class="form-group">
+                <label>Event type</label>
+                <select id="evType" onchange="syncEventFormFields()">
+                    <option value="show">🎵 Show</option>
+                    <option value="maybe">❓ Maybe / no deposit yet</option>
+                    <option value="private">🎤 Private venue</option>
+                    <option value="speech">🎙️ Speech</option>
+                    <option value="birthday">🎂 Birthday</option>
+                    <option value="court">⚖️ Court date</option>
+                    <option value="hotel">🏨 Hotel</option>
+                    <option value="flight">✈️ Flight</option>
+                    <option value="ferry">🛥️ Ferry</option>
+                    <option value="uber">🚕 Uber / transfer</option>
+                    <option value="drive">🚗 Drive / rental</option>
+                </select>
+            </div>
+            <div class="form-group"><label id="evTitleLabel">Title / name</label><input id="evTitle" type="text"/></div>
+            <div class="form-row">
+                <div class="form-group"><label id="evDateLabel">Date</label><input id="evDate" type="date"/></div>
+                <div class="form-group" id="evTimeWrap"><label>Time</label><input id="evTime" type="time"/></div>
+            </div>
+            <div class="form-row" id="evHotelDates" style="display:none;">
+                <div class="form-group"><label>Check-in</label><input id="evCheckin" type="date"/></div>
+                <div class="form-group"><label>Check-out</label><input id="evCheckout" type="date"/></div>
+            </div>
+            <div class="form-group" id="evEndWrap" style="display:none;">
+                <label>Arrival / drop-off date</label>
+                <input id="evEndDate" type="date"/>
+            </div>
+            <div class="form-group"><label id="evWhereLabel">Address / location</label><input id="evAddress" type="text"/></div>
+            <div class="form-group" id="evToWrap" style="display:none;">
+                <label>To / drop-off</label>
+                <input id="evToAddress" type="text"/>
+            </div>
+            <div class="form-row" id="evTravelWrap" style="display:none;">
+                <div class="form-group"><label id="evCarrierLabel">Airline / line</label><input id="evCarrier" type="text"/></div>
+                <div class="form-group"><label id="evConfLabel">Conf / flight #</label><input id="evConf" type="text"/></div>
+            </div>
+            <div class="form-group" id="evRouteWrap" style="display:none;">
+                <label>Route</label>
+                <input id="evRoute" type="text" placeholder="e.g. LAX → LAS"/>
+            </div>
+            <div class="form-row" id="evShowWrap" style="display:none;">
+                <div class="form-group"><label>Capacity</label><input id="evCapacity" type="text"/></div>
+                <div class="form-group"><label>Soundcheck</label><input id="evSoundcheck" type="time"/></div>
+            </div>
+            <div class="form-group" id="evStageWrap" style="display:none;">
+                <label>Stage time &amp; set length</label>
+                <input id="evStage" type="text" placeholder="e.g. 10:00 PM · 75 min"/>
+            </div>
+            <div class="form-group" id="evPersonWrap" style="display:none;">
+                <label>Whose birthday</label>
+                <input id="evPerson" type="text"/>
+            </div>
+            <div class="form-row" id="evCourtWrap" style="display:none;">
+                <div class="form-group"><label>Case / courtroom</label><input id="evCase" type="text"/></div>
+                <div class="form-group"><label>Attorney</label><input id="evAttorney" type="text"/></div>
+            </div>
+            <div class="form-group" id="evGuestsWrap" style="display:none;">
+                <label>Guests / passengers</label>
+                <input id="evGuests" type="text" placeholder="Names"/>
+            </div>
+            <div class="form-group">
+                <label class="check-row">
+                    <input id="evTentative" type="checkbox"/>
+                    ❓ Not set in stone (no deposit yet)
+                </label>
+                <small class="check-hint">Puts ❓ on the calendar until the date is confirmed. Uncheck once the deposit is in.</small>
+            </div>
+            <div class="form-group"><label>Notes</label><textarea id="evNotes" rows="3"></textarea></div>
+            <button class="btn" type="button" onclick="saveEvent()">Save Event</button>
+            <button class="btn btn-danger" type="button" id="evDeleteBtn" style="display:none;" onclick="deleteCurrentEvent()">Delete Event</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+<script>
+    const FILE_DATASET_SLUG = 'afromanlife';
+    const FB_COLLECTION = 'tourData';
+    const FB_DOC_ID = 'tourData_afromanlife';
+    const STORAGE_KEY = 'afroman-life-calendar-v1';
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBpv5P-dtJnJMOG3uugWyv70mQdkz5iuCo",
+      authDomain: "tour-manager-b2888.firebaseapp.com",
+      projectId: "tour-manager-b2888",
+    };
+    const TYPE_META = {
+        show:     { icon: '🎵', label: 'Show', heading: '🎵 Shows', cls: 'venue-card' },
+        maybe:    { icon: '❓', label: 'Maybe', heading: '❓ Unconfirmed (no deposit)', cls: 'maybe-card' },
+        private:  { icon: '🎤', label: 'Private venue', heading: '🎤 Private venues', cls: 'private-card' },
+        speech:   { icon: '🎙️', label: 'Speech', heading: '🎙️ Speeches', cls: 'speech-card' },
+        birthday: { icon: '🎂', label: 'Birthday', heading: '🎂 Birthdays', cls: 'bday-card' },
+        court:    { icon: '⚖️', label: 'Court', heading: '⚖️ Court dates', cls: 'court-card' },
+        hotel:    { icon: '🏨', label: 'Hotel', heading: '🏨 Hotels', cls: 'hotel-card' },
+        flight:   { icon: '✈️', label: 'Flight', heading: '🚀 Travel logistics', cls: 'flight-card' },
+        ferry:    { icon: '🛥️', label: 'Ferry', heading: '🚀 Travel logistics', cls: 'flight-card ferry-card' },
+        uber:     { icon: '🚕', label: 'Uber', heading: '🚀 Travel logistics', cls: 'flight-card uber-card' },
+        drive:    { icon: '🚗', label: 'Drive', heading: '🚗 Travel / drive', cls: 'flight-card rental-card' }
+    };
+    const ICON_ORDER = ['show','maybe','private','speech','birthday','court','hotel','flight','ferry','uber','drive'];
+
+    const NOTES_IMPORT_VERSION = 'notes-2026-v1';
+    const NOTES_EVENTS = [
+        { id: 'n2026-0730', type: 'speech', date: '2026-07-30', title: 'Xavier speech', notes: 'Contact: Josh' },
+        { id: 'n2026-0731', type: 'show', date: '2026-07-31', title: 'Bowling Green, KY', address: 'Bowling Green, KY', notes: 'Contact: Brian' },
+        { id: 'n2026-0801', type: 'show', date: '2026-08-01', title: 'Paducah, KY', address: 'Paducah, KY', notes: 'Contact: Brian' },
+        { id: 'n2026-0802', type: 'maybe', tentative: true, date: '2026-08-02', title: 'South Fulton, TN ?', address: 'South Fulton, TN', notes: 'Not set in stone' },
+        { id: 'n2026-0803', type: 'show', date: '2026-08-03', title: 'Jonesboro', address: 'Jonesboro', notes: '' },
+        { id: 'n2026-0804', type: 'show', date: '2026-08-04', title: 'Texarkana', address: 'Texarkana', notes: '' },
+        { id: 'n2026-0805', type: 'show', date: '2026-08-05', title: 'Tyler, TX', address: 'Tyler, TX', notes: '' },
+        { id: 'n2026-0806', type: 'show', date: '2026-08-06', title: 'Austin, TX', address: 'Austin, TX', notes: '' },
+        { id: 'n2026-0807', type: 'show', date: '2026-08-07', title: 'Fort Worth, TX', address: 'Fort Worth, TX', notes: '' },
+        { id: 'n2026-0808', type: 'show', date: '2026-08-08', title: 'Dallas, TX', address: 'Dallas, TX', notes: '' },
+        { id: 'n2026-0809', type: 'show', date: '2026-08-09', title: 'Houston, TX', address: 'Houston, TX', notes: '' },
+        { id: 'n2026-0810a', type: 'show', date: '2026-08-10', time: '19:00', title: 'Ardmore, OK', address: 'Ardmore, OK', notes: '7:00 PM show. Same day as Duncan.' },
+        { id: 'n2026-0810b', type: 'show', date: '2026-08-10', time: '22:15', title: 'Duncan, OK', address: 'Duncan, OK', notes: '10:15 PM show. Same day as Ardmore.' },
+        { id: 'n2026-0811', type: 'maybe', tentative: true, date: '2026-08-11', title: 'Newton, KS ???', address: 'Newton, KS', notes: 'Listed as NEWTOWN KS. Not confirmed.' },
+        { id: 'n2026-0812', type: 'show', date: '2026-08-12', title: 'Norfolk, NE', address: 'Norfolk, NE', notes: '' },
+        { id: 'n2026-0814', type: 'show', date: '2026-08-14', title: 'Eden Prairie, MN', address: 'Eden Prairie, MN', notes: 'Contact: Josh. No money owed. $10k.' },
+        { id: 'n2026-0819', type: 'private', date: '2026-08-19', title: 'Corey Blunt — movie intros', notes: '$4k. Movie intros.' },
+        { id: 'n2026-0820', type: 'speech', date: '2026-08-20', title: 'Dr. Umar', address: 'Cincinnati, OH', notes: 'Dr. Umar. Cincinnati.' },
+        { id: 'n2026-0821', type: 'show', date: '2026-08-21', title: 'Sandusky, OH', address: 'Sandusky, OH', notes: '' },
+        { id: 'n2026-0822', type: 'show', date: '2026-08-22', title: 'Raleigh, NC', address: 'Raleigh, NC', notes: '' },
+        { id: 'n2026-0823', type: 'show', date: '2026-08-23', title: 'Myrtle Beach, SC', address: 'Myrtle Beach, SC', notes: '' },
+        { id: 'n2026-0827', type: 'show', date: '2026-08-27', title: 'New Jersey', address: 'New Jersey', notes: 'City/venue TBD' },
+        { id: 'n2026-0828', type: 'maybe', tentative: true, date: '2026-08-28', title: 'Boonsboro, MD ?', address: 'Boonsboro, MD', notes: 'Not set in stone' },
+        { id: 'n2026-0829', type: 'show', date: '2026-08-29', title: 'Uncasville, CT', address: 'Uncasville, CT', notes: '$25k' },
+        { id: 'n2026-0830', type: 'show', date: '2026-08-30', title: 'Stevensville, MD', address: 'Stevensville, MD', notes: 'Contact: Zaccic' },
+        { id: 'n2026-0905', type: 'show', date: '2026-09-05', title: 'Louisville, KY', address: 'Louisville, KY', notes: '$12k / $17k' },
+        { id: 'n2026-0906', type: 'show', date: '2026-09-06', title: 'Piney Flats, TN', address: 'Piney Flats, TN', notes: '$15k' },
+        { id: 'n2026-0909', type: 'court', tentative: true, date: '2026-09-09', title: 'Court — Amite, LA (DUI)', address: 'Amite, LA', case: 'DUI — get out of ?', notes: 'Court date. DUI. Confirm details. Marked uncertain.' },
+        { id: 'n2026-0911', type: 'show', date: '2026-09-11', title: 'West Chester Township, OH', address: 'West Chester Township, OH', notes: 'Listed as Westchester township Ohio' },
+        { id: 'n2026-0913', type: 'show', date: '2026-09-13', title: 'Modesto', address: 'Modesto, CA', notes: 'State assumed CA — confirm' },
+        { id: 'n2026-0914', type: 'show', date: '2026-09-14', title: "Licc'em Low", notes: 'Contact: Lisa' },
+        { id: 'n2026-0915', type: 'private', date: '2026-09-15', title: 'Lilly', notes: 'Notes just said LILLY — confirm if personal or a date' },
+        { id: 'n2026-0916', type: 'birthday', date: '2026-09-16', title: "Laken's birthday", person: 'Laken', notes: '' },
+        { id: 'n2026-0918', type: 'show', date: '2026-09-18', title: 'Davenport, IA', address: 'Davenport, IA', notes: 'Contact: Brian' },
+        { id: 'n2026-0919', type: 'show', date: '2026-09-19', title: 'Chicago Riot Fest', address: 'Chicago, IL', notes: 'Riot Fest' },
+        { id: 'n2026-0925', type: 'maybe', tentative: true, date: '2026-09-25', title: 'Las Vegas — Shaun Michaels', address: 'Las Vegas, NV', notes: 'Contact: Shaun Michaels. No deposit. Not confirmed.' },
+        { id: 'n2026-0926', type: 'maybe', tentative: true, date: '2026-09-26', title: 'Las Vegas ???', address: 'Las Vegas, NV', notes: 'No deposit. Not confirmed.' },
+        { id: 'n2026-0927', type: 'maybe', tentative: true, date: '2026-09-27', title: 'Las Vegas ???', address: 'Las Vegas, NV', notes: 'No deposit. Not confirmed.' },
+        { id: 'n2026-1001', type: 'show', date: '2026-10-01', title: 'Des Moines, IA', address: 'Des Moines, IA', notes: 'Listed as DES MONIES' },
+        { id: 'n2026-1002', type: 'show', date: '2026-10-02', title: 'Paw Paw, MI', address: 'Paw Paw, MI', notes: '' },
+        { id: 'n2026-1003', type: 'show', date: '2026-10-03', title: 'Wyandotte, MI', address: 'Wyandotte, MI', notes: '' },
+        { id: 'n2026-1010', type: 'show', date: '2026-10-10', title: 'Lorain, OH', address: 'Lorain, OH', notes: '' },
+        { id: 'n2026-1017', type: 'show', date: '2026-10-17', title: 'Danville, VA Casino', address: 'Danville, VA', notes: 'Casino date' },
+        { id: 'n2026-1024', type: 'show', date: '2026-10-24', title: 'Charleston, SC', address: 'Charleston, SC', notes: 'Contact: Josh. $20,000' },
+        { id: 'n2026-1025', type: 'birthday', date: '2026-10-25', title: 'K Red Son birthday party', person: 'K Red Son', notes: 'Bday party' },
+        { id: 'n2026-1030', type: 'show', date: '2026-10-30', title: 'Orlando, FL', address: 'Orlando, FL', notes: 'Contact: Brian' },
+        { id: 'n2026-1104', type: 'show', date: '2026-11-04', title: 'Philly', address: 'Philadelphia, PA', notes: 'Contact: Brian' },
+        { id: 'n2026-1204', type: 'show', date: '2026-12-04', title: 'Fontana, CA', address: 'Fontana, CA', notes: '' },
+        { id: 'n2026-1205', type: 'show', date: '2026-12-05', title: 'LA, CA', address: 'Los Angeles, CA', notes: '' },
+        { id: 'n2026-1212', type: 'show', date: '2026-12-12', title: 'Williamsport, PA', address: 'Williamsport, PA', notes: '$25k' }
+    ];
+
+    let lifeData = { events: [], lastModified: 0, importedNotes: '' };
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    let currentModalDate = null;
+    let currentEditId = null;
+    let nextId = 100;
+    let db = null;
+    let auth = null;
+    let firebaseListener = null;
+    let tourEvents = [];
+    let tourListener = null;
+    let lifeGate = null;
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString + 'T00:00:00');
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        return day + '-' + month;
+    }
+    function formatTime(timeString) {
+        if (!timeString) return '';
+        let [hours, minutes] = timeString.split(':');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        return hours + ':' + minutes + ' ' + ampm;
+    }
+    function updateSyncStatus(msg) {
+        const el = document.getElementById('syncStatus');
+        if (el) el.textContent = msg || '';
+    }
+    function refreshNextId() {
+        nextId = (lifeData.events || []).reduce((m, ev) => Math.max(m, Number(ev.id) || 0), 99) + 1;
+    }
+    function loadLocalCache() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.events)) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+    function loadData() {
+        const cached = loadLocalCache();
+        if (cached) {
+            lifeData.events = cached.events;
+            lifeData.lastModified = cached.lastModified || 0;
+            lifeData.importedNotes = cached.importedNotes || '';
+        } else {
+            lifeData.events = [];
+            lifeData.lastModified = 0;
+            lifeData.importedNotes = '';
+        }
+        refreshNextId();
+    }
+    async function saveData() {
+        lifeData.lastModified = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lifeData)); } catch (e) {}
+        if (!db) {
+            updateSyncStatus('💾 Saved on this device');
+            return;
+        }
+        try {
+            await db.collection(FB_COLLECTION).doc(FB_DOC_ID).set({
+                events: lifeData.events,
+                lastModified: lifeData.lastModified,
+                datasetSlug: FILE_DATASET_SLUG,
+                importedNotes: lifeData.importedNotes || ''
+            });
+            updateSyncStatus('☁️ Synced: ' + new Date().toLocaleTimeString());
+        } catch (error) {
+            console.error('Firebase write failed:', error);
+            updateSyncStatus('⚠️ Save failed — stored on this device');
+        }
+    }
+    function applyCloudData(cloud) {
+        lifeData.events = Array.isArray(cloud.events) ? cloud.events : [];
+        lifeData.lastModified = cloud.lastModified || 0;
+        lifeData.importedNotes = cloud.importedNotes || lifeData.importedNotes || '';
+        refreshNextId();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lifeData)); } catch (e) {}
+        renderCalendar();
+        if (currentModalDate && document.getElementById('calendarModal').style.display === 'flex') {
+            showDayDetails(currentModalDate);
+        }
+    }
+    async function initFirebaseAndSync() {
+        updateSyncStatus('Connecting...');
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+            db = firebase.firestore();
+            auth = firebase.auth();
+            if (!auth.currentUser) await auth.signInAnonymously();
+            const docRef = db.collection(FB_COLLECTION).doc(FB_DOC_ID);
+            const snap = await docRef.get();
+            if (snap.exists) {
+                applyCloudData(snap.data() || {});
+                updateSyncStatus('☁️ Live: ' + FB_DOC_ID);
+            } else {
+                loadData();
+                if ((lifeData.events || []).length) {
+                    await saveData();
+                } else {
+                    updateSyncStatus('☁️ Live: ' + FB_DOC_ID);
+                }
+            }
+            if (firebaseListener) firebaseListener();
+            firebaseListener = docRef.onSnapshot((doc) => {
+                if (!doc.exists) return;
+                const cloud = doc.data() || {};
+                if ((cloud.lastModified || 0) === (lifeData.lastModified || 0)) return;
+                applyCloudData(cloud);
+                updateSyncStatus('☁️ Updated: ' + new Date().toLocaleTimeString());
+            }, (err) => {
+                console.warn('Live listener error', err);
+            });
+            await mergeNotesImport();
+            await attachTourFeed();
+        } catch (e) {
+            console.warn('Firebase unavailable, using local cache', e);
+            loadData();
+            await mergeNotesImport();
+            updateSyncStatus('⚠️ Offline — this device only');
+        }
+        renderCalendar();
+    }
+    function notesDupKey(ev) {
+        return [ev.type, ev.date || '', String(ev.title || '').toLowerCase().trim(), ev.time || ''].join('|');
+    }
+    async function mergeNotesImport() {
+        if (lifeData.importedNotes === NOTES_IMPORT_VERSION) return;
+        if (!Array.isArray(lifeData.events)) lifeData.events = [];
+        const haveId = new Set(lifeData.events.map(e => String(e.id)));
+        const haveKey = new Set(lifeData.events.map(notesDupKey));
+        NOTES_EVENTS.forEach(src => {
+            const ev = { ...src, importKey: NOTES_IMPORT_VERSION };
+            if (haveId.has(String(ev.id)) || haveKey.has(notesDupKey(ev))) return;
+            lifeData.events.push(ev);
+        });
+        lifeData.importedNotes = NOTES_IMPORT_VERSION;
+        refreshNextId();
+        await saveData();
+        renderCalendar();
+    }
+    function inferTourDocId() {
+        if (lifeGate && lifeGate.tourDocId) return String(lifeGate.tourDocId);
+        const from = lifeGate && lifeGate.from ? String(lifeGate.from).split('/').pop().split('?')[0].replace(/\.html$/i, '') : '';
+        if (/^afroman\d+$/i.test(from)) return 'tourData_' + from.toLowerCase();
+        if (/^afroman$/i.test(from)) return 'tourData_swollen1';
+        return 'tourData_afroman2';
+    }
+    function isAfromanLabel(value) {
+        const s = String(value == null ? '' : value).trim().toLowerCase();
+        if (!s) return false;
+        if (s === 'afro' || s === 'afroman') return true;
+        if (s.indexOf('afroman') !== -1) return true;
+        if (s.indexOf('foreman') !== -1) return true;
+        return false;
+    }
+    function afromanNameSet(tour) {
+        const names = new Set(['afroman', 'afro']);
+        if (lifeGate) {
+            if (lifeGate.name) names.add(String(lifeGate.name).toLowerCase().trim());
+            if (lifeGate.code) names.add(String(lifeGate.code).toLowerCase().trim());
+        }
+        const codes = (tour && tour.access_codes) || {};
+        Object.keys(codes).forEach(code => {
+            const u = codes[code] || {};
+            if (String(code).toLowerCase() === 'afro' || isAfromanLabel(u.name) || isAfromanLabel(u.nickname)) {
+                if (u.name) names.add(String(u.name).toLowerCase().trim());
+                if (u.nickname) names.add(String(u.nickname).toLowerCase().trim());
+            }
+        });
+        return names;
+    }
+    function personIsAfroman(value, nameSet) {
+        const s = String(value == null ? '' : value).trim().toLowerCase();
+        if (!s) return false;
+        if (nameSet.has(s) || isAfromanLabel(s)) return true;
+        return s.split(/[,/&]/).some(part => {
+            const p = part.trim();
+            return !!(p && (nameSet.has(p) || isAfromanLabel(p)));
+        });
+    }
+    function listHasAfroman(list, nameSet) {
+        if (Array.isArray(list)) return list.some(n => personIsAfroman(n, nameSet));
+        return personIsAfroman(list, nameSet);
+    }
+    function importTourData(tour) {
+        const names = afromanNameSet(tour);
+        const out = [];
+        (tour.venues || []).forEach(v => {
+            if (!v || !v.date) return;
+            const extra = [v.notes, v.parkingDetails].filter(Boolean).join(' · ');
+            out.push({
+                id: 'tour-venue-' + v.id,
+                source: 'tour',
+                type: 'show',
+                date: v.date,
+                time: v.time || '',
+                title: v.name || 'Show',
+                address: v.address || '',
+                capacity: v.capacity != null && String(v.capacity).trim() !== '' ? String(v.capacity) : '',
+                soundcheck: v.soundcheckTime || '',
+                stage: v.stageTimeDuration || '',
+                notes: extra
+            });
+        });
+        (tour.hotels || []).forEach(h => {
+            if (!h) return;
+            if (!listHasAfroman(h.guestNames, names) && !personIsAfroman(h.name, names)) return;
+            out.push({
+                id: 'tour-hotel-' + h.id,
+                source: 'tour',
+                type: 'hotel',
+                date: h.checkin || h.date,
+                checkin: h.checkin,
+                checkout: h.checkout,
+                title: h.name || 'Hotel',
+                address: h.address || '',
+                guests: (h.guestNames || []).join(', '),
+                notes: h.notes || ''
+            });
+        });
+        (tour.flights || []).forEach(f => {
+            if (!f) return;
+            const pax = f.passengerNames || [];
+            if (!listHasAfroman(pax, names) && !personIsAfroman(f.name, names)) return;
+            const b = f.bookingType || 'flight';
+            const type = b === 'ferry' ? 'ferry' : b === 'uber' ? 'uber' : (b === 'rental' ? 'drive' : 'flight');
+            out.push({
+                id: 'tour-book-' + f.id,
+                source: 'tour',
+                type,
+                date: f.pickupDate,
+                time: f.pickupTime || '',
+                endDate: f.dropoffDate || '',
+                title: f.name || (pax.join(', ')) || 'Booking',
+                guests: pax.length ? pax.join(', ') : (f.name || ''),
+                address: f.pickupAddress || '',
+                toAddress: f.dropoffAddress || '',
+                route: f.toFrom || '',
+                carrier: f.airline || '',
+                conf: f.conf || '',
+                notes: f.notes || ''
+            });
+        });
+        tourEvents = out;
+        renderCalendar();
+        if (currentModalDate) {
+            const modal = document.getElementById('calendarModal');
+            if (modal && modal.style.display === 'flex') showDayDetails(currentModalDate);
+        }
+    }
+    async function attachTourFeed() {
+        if (!db) return;
+        const tourDocId = inferTourDocId();
+        try {
+            const tourRef = db.collection(FB_COLLECTION).doc(tourDocId);
+            const snap = await tourRef.get();
+            if (snap.exists) importTourData(snap.data() || {});
+            if (tourListener) tourListener();
+            tourListener = tourRef.onSnapshot((doc) => {
+                if (!doc.exists) { tourEvents = []; renderCalendar(); return; }
+                importTourData(doc.data() || {});
+            }, (err) => console.warn('Tour feed listener error', err));
+        } catch (e) {
+            console.warn('Could not load tour calendar feed', e);
+        }
+    }
+    function combinedEvents() {
+        const tour = tourEvents || [];
+        const tourKeys = new Set(tour.map(e => (e.type + '|' + (e.checkin || e.date || '') + '|' + String(e.title || '').toLowerCase().trim())));
+        const overlayTypes = { show: 1, hotel: 1, flight: 1, ferry: 1, uber: 1, drive: 1 };
+        const life = (lifeData.events || []).filter(e => {
+            if (e.source === 'tour') return false;
+            if (!overlayTypes[e.type]) return true;
+            const key = e.type + '|' + (e.checkin || e.date || '') + '|' + String(e.title || '').toLowerCase().trim();
+            return !tourKeys.has(key);
+        });
+        return life.concat(tour);
+    }
+    function findEvent(id) {
+        const sid = String(id);
+        return combinedEvents().find(e => String(e.id) === sid) || null;
+    }
+    function eventOnDate(ev, dateStr) {
+        if (ev.type === 'hotel') {
+            const start = ev.checkin || ev.date;
+            const end = ev.checkout || ev.checkin || ev.date;
+            return start && end && dateStr >= start && dateStr <= end;
+        }
+        if (ev.endDate && ev.date) return dateStr >= ev.date && dateStr <= ev.endDate;
+        return ev.date === dateStr;
+    }
+    function eventsForDate(dateStr) {
+        return combinedEvents().filter(ev => eventOnDate(ev, dateStr));
+    }
+    function isTentative(ev) {
+        return !!(ev && (ev.tentative || ev.type === 'maybe'));
+    }
+    function getIconsForDate(dateStr) {
+        const dayEvs = eventsForDate(dateStr);
+        const types = new Set(dayEvs.map(ev => ev.type));
+        const icons = ICON_ORDER.filter(t => types.has(t)).map(t => TYPE_META[t].icon);
+        if (dayEvs.some(isTentative) && icons.indexOf('❓') === -1) icons.push('❓');
+        return icons.slice(0, 4);
+    }
+    function iconsGridHtml(icons) {
+        const slots = [];
+        for (let i = 0; i < 4; i++) {
+            slots.push('<span class="ev-ico">' + (icons[i] || '') + '</span>');
+        }
+        return '<div class="day-events">' + slots.join('') + '</div>';
+    }
+
+    function renderCalendar() {
+        const calendarEl = document.getElementById('calendar-grid');
+        const monthYearEl = document.getElementById('month-year');
+        if (!calendarEl || !monthYearEl) return;
+        calendarEl.innerHTML = '';
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        monthYearEl.textContent = new Date(currentYear, currentMonth).toLocaleString('default', { month: 'long' }) + ' ' + currentYear;
+        const today = new Date();
+        const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        for (let i = 0; i < firstDay; i++) {
+            calendarEl.innerHTML += '<div class="calendar-day other-month"></div>';
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+            const eventIcons = getIconsForDate(dateStr);
+            calendarEl.innerHTML += '<div class="calendar-day ' + (dateStr === todayStr ? 'today' : '') + (eventIcons.length ? ' show-day' : '') + '" onclick="showDayDetails(\'' + dateStr + '\')"><div class="day-number">' + day + '</div>' + iconsGridHtml(eventIcons) + '</div>';
+        }
+    }
+    function prevMonth() { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCalendar(); }
+    function nextMonth() { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); }
+
+    function cardHtml(ev, dateStr) {
+        const meta = TYPE_META[ev.type] || TYPE_META.show;
+        const icon = meta.icon;
+        let title = esc(ev.title || meta.label);
+        let when = ev.time ? formatDate(dateStr) + ' @ ' + formatTime(ev.time) : formatDate(dateStr);
+        if (ev.type === 'hotel') when = formatDate(ev.checkin) + '<br>' + formatDate(ev.checkout);
+        let body = '';
+        if (ev.type === 'show' || ev.type === 'private' || ev.type === 'maybe') {
+            if (ev.address) body += '<div class="card-meta">📍 ' + esc(ev.address) + '</div>';
+            if (ev.capacity) body += '<div class="card-meta">👥 Cap ' + esc(ev.capacity) + '</div>';
+            if (ev.soundcheck) body += '<div class="card-meta">🔊 Soundcheck ' + formatTime(ev.soundcheck) + '</div>';
+            if (ev.stage) body += '<div class="card-meta">🎤 ' + esc(ev.stage) + '</div>';
+        } else if (ev.type === 'speech') {
+            if (ev.address) body += '<div class="card-meta">📍 ' + esc(ev.address) + '</div>';
+            if (ev.time) body += '<div class="card-meta">🕐 ' + formatTime(ev.time) + '</div>';
+        } else if (ev.type === 'birthday') {
+            if (ev.person) body += '<div class="card-meta">🎈 ' + esc(ev.person) + '</div>';
+            if (ev.address) body += '<div class="card-meta">📍 ' + esc(ev.address) + '</div>';
+        } else if (ev.type === 'court') {
+            if (ev.address) body += '<div class="card-meta">📍 ' + esc(ev.address) + '</div>';
+            if (ev.case) body += '<div class="card-meta">📁 ' + esc(ev.case) + '</div>';
+            if (ev.attorney) body += '<div class="card-meta">⚖️ Attorney: ' + esc(ev.attorney) + '</div>';
+            if (ev.time) body += '<div class="card-meta">🕐 ' + formatTime(ev.time) + '</div>';
+        } else if (ev.type === 'hotel') {
+            if (ev.address) body += '<div class="card-meta">📍 ' + esc(ev.address) + '</div>';
+            if (ev.guests) body += '<div class="card-meta">Guests: ' + esc(ev.guests) + '</div>';
+            if (ev.conf) body += '<div class="card-meta">Conf #: ' + esc(ev.conf) + '</div>';
+        } else {
+            const travelIcon = icon;
+            title = travelIcon + ' <strong>' + esc(ev.guests || ev.title || meta.label) + '</strong>';
+            if (ev.route) body += '<div class="card-meta">' + esc(ev.route) + '</div>';
+            if (ev.address || ev.toAddress) {
+                body += '<div class="card-meta">📍 ' + esc(ev.address || '') + (ev.toAddress ? ' → ' + esc(ev.toAddress) : '') + '</div>';
+            }
+            if (ev.carrier || ev.conf) body += '<div class="card-meta">' + esc([ev.carrier, ev.conf].filter(Boolean).join(' — ')) + '</div>';
+            if (ev.time) when = formatDate(ev.date) + '<br>' + formatTime(ev.time);
+        }
+        if (ev.notes) body += '<div class="card-notes">📝 ' + esc(ev.notes) + '</div>';
+        if (ev.source === 'tour') body += '<div class="card-meta">🗓️ From tour calendar</div>';
+        if (isTentative(ev)) body += '<div class="tentative-flag">❓ Not set in stone — no deposit / unconfirmed</div>';
+        const titleHtml = (ev.type === 'flight' || ev.type === 'ferry' || ev.type === 'uber' || ev.type === 'drive' ? title : (icon + ' ' + title));
+        const qPrefix = (isTentative(ev) && ev.type !== 'maybe') ? '❓ ' : '';
+        return '<div class="' + meta.cls + (isTentative(ev) && ev.type !== 'maybe' ? ' maybe-card' : '') + '" onclick="openEventForm(\'' + dateStr + '\',\'' + String(ev.id).replace(/'/g, '') + '\')">'
+            + '<div class="card-header"><div class="card-title">' + qPrefix + titleHtml + '</div>'
+            + '<small class="card-date">' + when + '</small></div>' + body + '</div>';
+    }
+
+    function showDayDetails(dateStr) {
+        const modal = document.getElementById('calendarModal');
+        const content = document.getElementById('calendarModalContent');
+        const dayEvents = eventsForDate(dateStr);
+        let html = '<div class="modal-header"><button class="modal-nav prev" type="button" onclick="showPrevDay()">◄</button><div>Details for ' + formatDate(dateStr) + '</div><button class="modal-nav next" type="button" onclick="showNextDay()">►</button><span class="close" onclick="closeModal(\'calendarModal\')">×</span></div>';
+        if (!dayEvents.length) {
+            html += '<p style="text-align:center;padding:20px;">No events scheduled for this day.</p>';
+        } else {
+            const groups = {};
+            dayEvents.forEach(ev => {
+                const heading = (TYPE_META[ev.type] || TYPE_META.show).heading;
+                if (!groups[heading]) groups[heading] = [];
+                groups[heading].push(ev);
+            });
+            Object.keys(groups).forEach(heading => {
+                html += '<h3>' + heading + '</h3>';
+                groups[heading].forEach(ev => { html += cardHtml(ev, dateStr); });
+            });
+        }
+        html += '<button class="btn" type="button" onclick="openEventForm(\'' + dateStr + '\')">＋ Add event this day</button>';
+        content.innerHTML = html;
+        modal.style.display = 'flex';
+        currentModalDate = dateStr;
+        addSwipeListeners(modal);
+    }
+    function showPrevDay() {
+        if (!currentModalDate) return;
+        const date = new Date(currentModalDate + 'T12:00:00');
+        date.setDate(date.getDate() - 1);
+        const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+        if (m !== currentMonth || y !== currentYear) { currentMonth = m; currentYear = y; renderCalendar(); }
+        showDayDetails(y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'));
+    }
+    function showNextDay() {
+        if (!currentModalDate) return;
+        const date = new Date(currentModalDate + 'T12:00:00');
+        date.setDate(date.getDate() + 1);
+        const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+        if (m !== currentMonth || y !== currentYear) { currentMonth = m; currentYear = y; renderCalendar(); }
+        showDayDetails(y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'));
+    }
+    let touchstartX = 0, touchendX = 0;
+    function handleSwipe() { if (touchendX < touchstartX - 50) showNextDay(); if (touchendX > touchstartX + 50) showPrevDay(); }
+    function addSwipeListeners(element) {
+        element.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, { passive: true });
+        element.addEventListener('touchend', e => { touchendX = e.changedTouches[0].screenX; handleSwipe(); }, { passive: true });
+    }
+
+    function setWrap(id, on) { document.getElementById(id).style.display = on ? '' : 'none'; }
+    function syncEventFormFields() {
+        const t = document.getElementById('evType').value;
+        const isHotel = t === 'hotel';
+        const isTravel = t === 'flight' || t === 'ferry' || t === 'uber' || t === 'drive';
+        const isShow = t === 'show' || t === 'private' || t === 'maybe';
+        setWrap('evHotelDates', isHotel);
+        setWrap('evTimeWrap', !isHotel);
+        setWrap('evEndWrap', isTravel);
+        setWrap('evToWrap', isTravel);
+        setWrap('evTravelWrap', isTravel || isHotel);
+        setWrap('evRouteWrap', isTravel);
+        setWrap('evShowWrap', isShow);
+        setWrap('evStageWrap', isShow);
+        setWrap('evPersonWrap', t === 'birthday');
+        setWrap('evCourtWrap', t === 'court');
+        setWrap('evGuestsWrap', isHotel || isTravel);
+        document.getElementById('evTitleLabel').textContent =
+            t === 'birthday' ? 'Event title' :
+            t === 'court' ? 'Hearing / appearance' :
+            t === 'hotel' ? 'Hotel name' :
+            t === 'speech' ? 'Speech / talk title' :
+            t === 'maybe' ? 'Possible venue / city' :
+            isTravel ? 'Passenger / label' : 'Venue / event name';
+        document.getElementById('evWhereLabel').textContent =
+            t === 'flight' ? 'Departure airport' :
+            t === 'ferry' ? 'Departure terminal' :
+            t === 'uber' || t === 'drive' ? 'Pickup / from' :
+            t === 'court' ? 'Courthouse address' : 'Address / location';
+        document.getElementById('evCarrierLabel').textContent =
+            t === 'flight' ? 'Airline' : t === 'ferry' ? 'Ferry line' : t === 'uber' ? 'Uber' : t === 'hotel' ? 'Chain / brand' : 'Vehicle';
+        document.getElementById('evConfLabel').textContent =
+            t === 'flight' ? 'Flight #' : t === 'ferry' ? 'Reservation #' : t === 'hotel' ? 'Conf #' : 'Conf / notes';
+        document.getElementById('evDateLabel').textContent = isHotel ? 'Date (on calendar)' : 'Date';
+        if (t === 'maybe') document.getElementById('evTentative').checked = true;
+    }
+    function setEventFormLocked(locked) {
+        const form = document.querySelector('#eventModal .form-section');
+        if (!form) return;
+        form.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = !!locked; });
+        const saveBtn = form.querySelector('button.btn:not(.btn-danger)');
+        if (saveBtn) saveBtn.style.display = locked ? 'none' : '';
+        const note = document.getElementById('tourSyncNote');
+        if (note) note.style.display = locked ? '' : 'none';
+    }
+    function openEventForm(dateStr, eventId) {
+        currentEditId = eventId || null;
+        const ev = eventId ? findEvent(eventId) : null;
+        const fromTour = !!(ev && ev.source === 'tour');
+        document.getElementById('eventModalTitle').textContent = ev ? (fromTour ? 'Tour event' : 'Edit Event') : 'Add Event';
+        document.getElementById('evDeleteBtn').style.display = (ev && !fromTour) ? '' : 'none';
+        setEventFormLocked(false);
+        document.getElementById('evType').value = ev ? ev.type : 'show';
+        document.getElementById('evTitle').value = ev ? (ev.title || '') : '';
+        document.getElementById('evDate').value = ev ? (ev.date || dateStr) : dateStr;
+        document.getElementById('evTime').value = ev ? (ev.time || '') : '';
+        document.getElementById('evCheckin').value = ev ? (ev.checkin || ev.date || dateStr) : dateStr;
+        document.getElementById('evCheckout').value = ev ? (ev.checkout || '') : '';
+        document.getElementById('evEndDate').value = ev ? (ev.endDate || '') : '';
+        document.getElementById('evAddress').value = ev ? (ev.address || '') : '';
+        document.getElementById('evToAddress').value = ev ? (ev.toAddress || '') : '';
+        document.getElementById('evCarrier').value = ev ? (ev.carrier || '') : '';
+        document.getElementById('evConf').value = ev ? (ev.conf || '') : '';
+        document.getElementById('evRoute').value = ev ? (ev.route || '') : '';
+        document.getElementById('evCapacity').value = ev ? (ev.capacity || '') : '';
+        document.getElementById('evSoundcheck').value = ev ? (ev.soundcheck || '') : '';
+        document.getElementById('evStage').value = ev ? (ev.stage || '') : '';
+        document.getElementById('evPerson').value = ev ? (ev.person || '') : '';
+        document.getElementById('evCase').value = ev ? (ev.case || '') : '';
+        document.getElementById('evAttorney').value = ev ? (ev.attorney || '') : '';
+        document.getElementById('evGuests').value = ev ? (ev.guests || '') : '';
+        document.getElementById('evNotes').value = ev ? (ev.notes || '') : '';
+        document.getElementById('evTentative').checked = ev ? isTentative(ev) : (document.getElementById('evType').value === 'maybe');
+        syncEventFormFields();
+        if (fromTour) setEventFormLocked(true);
+        document.getElementById('eventModal').style.display = 'flex';
+    }
+    function saveEvent() {
+        if (currentEditId && findEvent(currentEditId) && findEvent(currentEditId).source === 'tour') return;
+        const type = document.getElementById('evType').value;
+        const rec = {
+            id: currentEditId || nextId++,
+            type,
+            title: document.getElementById('evTitle').value.trim(),
+            date: document.getElementById('evDate').value,
+            time: document.getElementById('evTime').value,
+            checkin: document.getElementById('evCheckin').value,
+            checkout: document.getElementById('evCheckout').value,
+            endDate: document.getElementById('evEndDate').value,
+            address: document.getElementById('evAddress').value.trim(),
+            toAddress: document.getElementById('evToAddress').value.trim(),
+            carrier: document.getElementById('evCarrier').value.trim(),
+            conf: document.getElementById('evConf').value.trim(),
+            route: document.getElementById('evRoute').value.trim(),
+            capacity: document.getElementById('evCapacity').value.trim(),
+            soundcheck: document.getElementById('evSoundcheck').value,
+            stage: document.getElementById('evStage').value.trim(),
+            person: document.getElementById('evPerson').value.trim(),
+            case: document.getElementById('evCase').value.trim(),
+            attorney: document.getElementById('evAttorney').value.trim(),
+            guests: document.getElementById('evGuests').value.trim(),
+            notes: document.getElementById('evNotes').value.trim(),
+            tentative: document.getElementById('evTentative').checked || type === 'maybe'
+        };
+        if (!rec.date) { alert('Pick a date.'); return; }
+        if (type === 'hotel') {
+            rec.checkin = rec.checkin || rec.date;
+            rec.date = rec.checkin;
+        }
+        const idx = lifeData.events.findIndex(e => String(e.id) === String(rec.id));
+        if (idx >= 0) lifeData.events[idx] = rec;
+        else lifeData.events.push(rec);
+        saveData();
+        closeModal('eventModal');
+        renderCalendar();
+        showDayDetails(rec.date);
+    }
+    function deleteCurrentEvent() {
+        if (!currentEditId) return;
+        const existing = findEvent(currentEditId);
+        if (existing && existing.source === 'tour') return;
+        if (!confirm('Delete this event?')) return;
+        const keepDate = currentModalDate || document.getElementById('evDate').value;
+        lifeData.events = lifeData.events.filter(e => String(e.id) !== String(currentEditId));
+        saveData();
+        closeModal('eventModal');
+        renderCalendar();
+        if (keepDate) showDayDetails(keepDate);
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+        if (id === 'eventModal') {
+            currentEditId = null;
+            setEventFormLocked(false);
+        }
+    }
+    document.querySelectorAll('.modal').forEach(m => {
+        m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+    });
+
+    function toggleTheme() {
+        const isLight = !document.body.classList.contains('light-mode');
+        document.documentElement.classList.toggle('light-mode', isLight);
+        document.body.classList.toggle('light-mode', isLight);
+        localStorage.setItem('afroman-life-theme', isLight ? 'light' : 'dark');
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = isLight ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+    function initTheme() {
+        const saved = localStorage.getItem('afroman-life-theme');
+        const isLight = saved === 'light';
+        document.documentElement.classList.toggle('light-mode', isLight);
+        document.body.classList.toggle('light-mode', isLight);
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = isLight ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    function readLifeGate() {
+        try {
+            let raw = null;
+            try { raw = sessionStorage.getItem('afroman-life-gate'); } catch (e1) {}
+            if (!raw) { try { raw = localStorage.getItem('afroman-life-gate'); } catch (e2) {} }
+            if (!raw) return null;
+            const gate = JSON.parse(raw);
+            const hours = (Date.now() - (gate.t || 0)) / (1000 * 60 * 60);
+            if (hours >= 24) {
+                try { localStorage.removeItem('afroman-life-gate'); } catch (e3) {}
+                try { sessionStorage.removeItem('afroman-life-gate'); } catch (e4) {}
+                return null;
+            }
+            const role = String(gate.role || '').toLowerCase();
+            const code = String(gate.code || '').toLowerCase();
+            const name = String(gate.name || '').toLowerCase();
+            const allowed = gate.ok === 1 || role === 'admin' || code === 'afro' || name === 'afroman' || name.indexOf('afroman') !== -1;
+            if (!allowed) return null;
+            return gate;
+        } catch (e) {
+            return null;
+        }
+    }
+    function isAfromanTourPath(name) {
+        const base = String(name || '').split('/').pop().split('?')[0].toLowerCase();
+        return /^afroman\d*(\.html)?$/.test(base);
+    }
+    function tourReturnFile() {
+        const gate = readLifeGate();
+        const from = gate && gate.from ? String(gate.from).split('/').pop().split('?')[0] : '';
+        return isAfromanTourPath(from) ? from : 'afroman2.html';
+    }
+    function returnToTourCalendar() {
+        location.href = tourReturnFile();
+    }
+    function denyLifeAccess() {
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Arial,sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);color:#fff;">'
+            + '<div style="max-width:360px;background:rgba(255,255,255,0.08);border:1px solid rgba(180,100,255,0.3);border-radius:16px;padding:28px 22px;">'
+            + '<div style="font-size:2em;margin-bottom:10px;">🌿</div>'
+            + '<h2 style="margin:0 0 10px;font-size:1.3em;">Life Calendar locked</h2>'
+            + '<p style="margin:0;line-height:1.45;color:#ddd;font-size:14px;">Open this from an Afroman tour calendar after logging in as admin or Afroman.</p>'
+            + '</div></div>';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const gate = readLifeGate();
+        if (!gate) {
+            denyLifeAccess();
+            return;
+        }
+        lifeGate = gate;
+        const back = document.getElementById('lifeBackLink');
+        if (back) back.setAttribute('href', tourReturnFile());
+        initTheme();
+        loadData();
+        renderCalendar();
+        initFirebaseAndSync();
+    });
+</script>
+</body>
+</html>
